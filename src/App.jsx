@@ -1,5 +1,3 @@
-============================================================
-
 import { useEffect, useMemo, useState } from "react";
 import {
   Search, Menu, X, Play, Plus, Check, ChevronRight, Flame,
