@@ -1,9 +1,10 @@
 services:
   - type: web
     name: killua-anime
-    runtime: node
+    runtime: static
     buildCommand: npm install && npm run build
-    startCommand: npm start
-    envVars:
-      - key: NODE_VERSION
-        value: 20
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
