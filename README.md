@@ -15,11 +15,13 @@ Watchlist/profile/progress are saved locally in the browser, not cloud-synced.
 
 ## Provider and playback additions
 
-- Official-provider links are implemented as local ES modules in `src/providers/`, with URL host validation.
+- Official-provider links are implemented as local ES modules in `src/providers/`, with HTTPS host validation.
 - Audio and subtitle preferences include English, Japanese, Spanish, French, Portuguese, German, Italian, Arabic, Swahili, Korean, and Chinese. Provider catalogues control which tracks and titles are available by region.
-- AniList YouTube trailers can be enlarged to fullscreen, with the preferred caption language requested when YouTube offers it.
-- The app does not stream or embed episodes. It links to external licensed services.
-- Synthetiq module ZIPs target the Synthetiq Player runtime, not this web app. They are not installed or executed here. See `src/providers/README.md`.
+- AniList-listed YouTube trailer previews can be enlarged to fullscreen, with the preferred caption language requested when YouTube offers it.
+- Episode playback remains on external licensed services; this app does not stream or embed episode video.
+- Crunchyroll includes an offline-download handoff to its title search. If its official app offers downloads for a title/account, those downloads are managed there; Killua Anime does not fetch or store episode files.
+
+The Provider Directory links to the Synthetiq module packages and shows how to import the repository into a compatible Synthetiq Player (the catalogue lists version 9.0.112 or newer). After installation, browse and stream from that provider in Synthetiq Player. The ZIPs are native binaries and are not installed or executed by this Vite/React site. See `src/providers/README.md` for the local official-provider link contract.
 
 ## Offline library
 

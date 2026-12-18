@@ -44,16 +44,31 @@ function Details({ anime, saved, progress, close, toggle, setProgress, languageP
 
 function ProviderLibrary() {
   const [language, setLanguage] = useState("All languages");
+  const [copyMessage, setCopyMessage] = useState("");
   const visible = language === "All languages" ? moduleProviders : moduleProviders.filter(provider => provider.language === language);
+
+  async function copyRepositoryUrl() {
+    try {
+      await navigator.clipboard.writeText(moduleRepoUrl);
+      setCopyMessage("Repository URL copied.");
+    } catch {
+      setCopyMessage("Clipboard unavailable — copy the URL shown below.");
+    }
+  }
+
   return <section className="module-library wrap" id="modules">
-    <div className="library-heading"><div><small className="eyebrow">MULTILINGUAL PROVIDER DIRECTORY</small><h2>EXPLORE MODULES.<br /><em>CHOOSE YOUR LANGUAGE.</em></h2><p>Catalogue references from Synthetiq Modules. Filter by the language you want to watch in.</p></div><Globe2 className="library-globe" /></div>
+    <div className="library-heading"><div><small className="eyebrow">MULTILINGUAL PROVIDER DIRECTORY</small><h2>EXPLORE MODULES.<br /><em>CHOOSE YOUR LANGUAGE.</em></h2><p>Browse Synthetiq provider modules by language. Install and play them in the Synthetiq Player app.</p></div><Globe2 className="library-globe" /></div>
     <div className="module-filters" aria-label="Filter providers by language">{moduleLanguages.map(option => <button key={option} className={language === option ? "chosen" : ""} onClick={() => setLanguage(option)}>{option}</button>)}</div>
     <div className="module-grid">{visible.map(provider => <article className="module-card" key={provider.file}>
       <div className="module-card-top"><span className="module-icon">{provider.language.slice(0, 2).toUpperCase()}</span><span className="module-language">{provider.language}</span></div>
       <h3>{provider.name}{provider.recommended && <span className="recommended">RECOMMENDED</span>}</h3><p>{provider.formats}</p>
-      <a href={moduleFileUrl(provider.file)} target="_blank" rel="noreferrer">View module listing <ExternalLink size={13} /></a>
+      <a href={moduleFileUrl(provider.file)} target="_blank" rel="noopener noreferrer">Review package in GitHub <ExternalLink size={13} /></a>
     </article>)}</div>
-    <div className="module-disclaimer"><b>Important compatibility note</b><p>These are native binary modules for Synthetiq Player, not plug-ins for this website. Killua Anime cannot install or execute them in a browser. Open the catalogue to review its publisher, compatibility, and release notes; install only in a compatible Synthetiq app. For playback inside Killua, use the official services above.</p><a href={moduleRepoUrl} target="_blank" rel="noreferrer">Open Synthetiq Modules repository <ExternalLink size={14} /></a></div>
+    <div className="module-install-guide">
+      <div className="module-install-copy"><small className="eyebrow">PLAYBACK HANDOFF</small><h3>Install and stream in Synthetiq Player</h3><p>These are native provider modules. Import the repository in a compatible Synthetiq Player (the catalogue lists version 9.0.112 or newer), choose a module, and browse its catalog inside that player.</p><code className="module-repo-url">{moduleRepoUrl}</code><div className="module-guide-actions"><a href={moduleRepoUrl} target="_blank" rel="noopener noreferrer">Open repository <ExternalLink size={14} /></a><button type="button" onClick={copyRepositoryUrl}>Copy repository URL</button></div>{copyMessage && <small className="module-copy-status" role="status">{copyMessage}</small>}</div>
+      <ol className="module-install-steps"><li><b>1</b><span>Import the repository URL in Synthetiq Player once.</span></li><li><b>2</b><span>Select a language/provider module and review its package details before installing.</span></li><li><b>3</b><span>Open that provider in Synthetiq Player to browse and stream titles available there.</span></li></ol>
+      <p className="module-runtime-note">Killua Anime is the directory and handoff only. It cannot execute these binaries or play their streams in this website.</p>
+    </div>
   </section>;
 }
 
