@@ -64,6 +64,7 @@ export function getOfficialProviderLinks(anime = {}) {
       name: provider.name,
       note: provider.note,
       url: parsedUrl.toString(),
+      offlineDownload: provider.offlineDownload || null,
     };
   });
 }

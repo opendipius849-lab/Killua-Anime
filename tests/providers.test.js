@@ -44,3 +44,12 @@ test("language preferences fall back safely and keep supported selections", () =
   assert.ok(AUDIO_LANGUAGE_OPTIONS.some((option) => option.value === "sw"));
   assert.ok(SUBTITLE_LANGUAGE_OPTIONS.some((option) => option.value === "off"));
 });
+
+test("Crunchyroll offline action stays a provider handoff", () => {
+  const crunch = getOfficialProviderLinks({ title: "Demon Slayer" }).find((link) => link.id === "crunchyroll");
+
+  assert.equal(new URL(crunch.url).hostname, "www.crunchyroll.com");
+  assert.match(crunch.offlineDownload.heading, /Crunchyroll/);
+  assert.match(crunch.offlineDownload.note, /managed by Crunchyroll/);
+  assert.equal(crunch.offlineDownload.actionLabel, "Open Crunchyroll");
+});

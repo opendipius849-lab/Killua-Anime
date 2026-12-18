@@ -33,3 +33,10 @@
 .trailer-language-hint,.trailer-error{display:block;margin-top:8px;color:#8f8a8f;font-size:8px;line-height:1.6}
 .trailer-error{color:#ff8390}
 @media(max-width:620px){.language-controls,.official-provider-grid{grid-template-columns:1fr}.watch-heading{align-items:flex-start}.watch-badge{margin-top:3px}.trailer-section{padding:10px}.trailer-heading{align-items:flex-start}}
+.offline-download-handoff{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;padding:13px;border:1px solid #ffffff22;border-radius:9px;background:#ffffff05}
+.offline-download-handoff h4{margin:6px 0;font-size:11px}
+.offline-download-handoff p{max-width:390px;margin:0;color:#999;font-size:9px;line-height:1.6}
+.offline-download-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;padding:10px 12px;border:1px solid #ed43566b;border-radius:8px;background:#e51f3618;color:#fff;text-decoration:none;font-size:9px;font-weight:800}
+.offline-download-action:hover{background:#e51f3635;border-color:#ed4356}
+.offline-download-action:focus-visible{outline:2px solid #ff5868;outline-offset:2px}
+@media(max-width:620px){.offline-download-handoff{align-items:stretch;flex-direction:column}.offline-download-handoff p{max-width:none}.offline-download-action{width:100%}}

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ExternalLink } from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
 import {
   AUDIO_LANGUAGE_OPTIONS,
   SUBTITLE_LANGUAGE_OPTIONS,
@@ -24,6 +24,7 @@ export function OfficialWatchPanel({ anime, languagePrefs, setLanguagePrefs }) {
   const providers = useMemo(() => getOfficialProviderLinks(anime), [anime]);
   const audioPreference = AUDIO_LANGUAGE_OPTIONS.find((option) => option.value === languagePrefs.audio)?.label || "Provider default";
   const subtitlePreference = SUBTITLE_LANGUAGE_OPTIONS.find((option) => option.value === languagePrefs.subtitles)?.label || "Provider default";
+  const downloadProvider = providers.find((provider) => provider.offlineDownload);
 
   function updatePreference(key, value) {
     setLanguagePrefs((current) => ({ ...current, [key]: value }));
@@ -75,6 +76,25 @@ export function OfficialWatchPanel({ anime, languagePrefs, setLanguagePrefs }) {
           </a>
         ))}
       </div>
+      {downloadProvider && (
+        <div className="offline-download-handoff">
+          <div>
+            <small className="eyebrow">OFFLINE EPISODES</small>
+            <h4>{downloadProvider.offlineDownload.heading}</h4>
+            <p>{downloadProvider.offlineDownload.note}</p>
+          </div>
+          <a
+            className="offline-download-action"
+            href={downloadProvider.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Download size={15} aria-hidden="true" />
+            {downloadProvider.offlineDownload.actionLabel}
+            <ExternalLink size={13} aria-hidden="true" />
+          </a>
+        </div>
+      )}
       <TrailerPlayer
         trailer={anime.trailer}
         title={anime.title}

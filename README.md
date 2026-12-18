@@ -32,5 +32,6 @@ Provider and playback additions:
 - Audio and subtitle preferences (including English, Japanese, Spanish, French, Portuguese, German, Arabic, and Swahili) are saved in the browser. Provider catalogues decide which tracks actually exist for each title and region.
 - When AniList supplies a YouTube trailer, it can be enlarged to full screen. A subtitle preference is requested for the trailer when YouTube provides that caption track.
 - The app still does not stream or embed anime episodes. It sends viewers to external licensed services; use each service's own player and full-screen controls.
+- Crunchyroll has an offline-download handoff to its title search. If its official app offers downloads for a title/account, downloads are managed there; Killua Anime does not fetch or store episode files.
 
 The linked Synthetiq module ZIPs target the Synthetiq Player runtime, not this Vite/React site, so they are not installed or executed by this app. See `src/providers/README.md` for the provider module contract.
