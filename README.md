@@ -21,7 +21,7 @@ Watchlist/profile/progress are saved locally in the browser, not cloud-synced.
 - Episode playback remains on external licensed services; this app does not stream or embed episode video.
 - Crunchyroll includes an offline-download handoff to its title search. If its official app offers downloads for a title/account, those downloads are managed there; Killua Anime does not fetch or store episode files.
 
-The linked Synthetiq module ZIPs target the Synthetiq Player runtime, not this Vite/React site. They are not installed or executed here. See `src/providers/README.md` for the provider module contract.
+The Provider Directory links to the Synthetiq module packages and shows how to import the repository into a compatible Synthetiq Player (the catalogue lists version 9.0.112 or newer). After installation, browse and stream from that provider in Synthetiq Player. The ZIPs are native binaries and are not installed or executed by this Vite/React site. See `src/providers/README.md` for the local official-provider link contract.
 
 ## Offline library
 
