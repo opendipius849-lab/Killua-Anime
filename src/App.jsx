@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search, Menu, X, Play, Plus, Check, ChevronRight, Flame, Star, ExternalLink, Heart, UserRound, Settings, Clock3, Globe2, Download, Trash2, HardDrive } from "lucide-react";
-import { getTrending, getPopular, searchAnime, getByGenre, getViewingOptions } from "./animeService";
-import { moduleFileUrl, moduleLanguages, moduleProviders, moduleRepoUrl } from "./providerService";
+import { Search, Menu, X, Play, Plus, Check, ChevronRight, Flame, Star, Heart, UserRound, Settings, Clock3, Globe2, Download, Trash2, HardDrive } from "lucide-react";
+import { getTrending, getPopular, searchAnime, getByGenre } from "./animeService";
+import { inAppChannels, moduleLanguages, moduleProviders } from "./providerService";
 import { getOfflineStorageEstimate, listOfflineAnime, removeOfflineAnime, requestPersistentStorage, saveAnimeOffline } from "./offlineStore";
-import { AUDIO_LANGUAGE_OPTIONS, SUBTITLE_LANGUAGE_OPTIONS, normalizeLanguagePreferences } from "./providers/index.js";
+import { AUDIO_LANGUAGE_OPTIONS, OFFICIAL_PROVIDERS, SUBTITLE_LANGUAGE_OPTIONS, normalizeLanguagePreferences } from "./providers/index.js";
+import EmbeddedChannelViewer from "./components/EmbeddedChannelViewer.jsx";
 import { OfficialWatchPanel } from "./components/OfficialWatchPanel.jsx";
 
 const LOGO = "https://i.ibb.co/Q3hLxZfY/ERFAN-MD.jpg";
@@ -43,33 +44,48 @@ function Details({ anime, saved, progress, close, toggle, setProgress, languageP
 }
 
 function ProviderLibrary() {
+  const [category, setCategory] = useState("Anime");
   const [language, setLanguage] = useState("All languages");
-  const [copyMessage, setCopyMessage] = useState("");
-  const visible = language === "All languages" ? moduleProviders : moduleProviders.filter(provider => provider.language === language);
+  const [activeChannel, setActiveChannel] = useState(null);
+  const moduleCategory = category === "Live" ? "Live" : "Anime";
+  const categoryModules = category === "Channels" ? [] : moduleProviders.filter(provider => (provider.category || "Anime") === moduleCategory);
+  const visible = category === "Anime" && language !== "All languages"
+    ? categoryModules.filter(provider => provider.language === language)
+    : categoryModules;
 
-  async function copyRepositoryUrl() {
-    try {
-      await navigator.clipboard.writeText(moduleRepoUrl);
-      setCopyMessage("Repository URL copied.");
-    } catch {
-      setCopyMessage("Clipboard unavailable — copy the URL shown below.");
-    }
+  function chooseCategory(nextCategory) {
+    setCategory(nextCategory);
+    setLanguage("All languages");
   }
 
-  return <section className="module-library wrap" id="modules">
-    <div className="library-heading"><div><small className="eyebrow">MULTILINGUAL PROVIDER DIRECTORY</small><h2>EXPLORE MODULES.<br /><em>CHOOSE YOUR LANGUAGE.</em></h2><p>Browse Synthetiq provider modules by language. Install and play them in the Synthetiq Player app.</p></div><Globe2 className="library-globe" /></div>
-    <div className="module-filters" aria-label="Filter providers by language">{moduleLanguages.map(option => <button key={option} className={language === option ? "chosen" : ""} onClick={() => setLanguage(option)}>{option}</button>)}</div>
-    <div className="module-grid">{visible.map(provider => <article className="module-card" key={provider.file}>
-      <div className="module-card-top"><span className="module-icon">{provider.language.slice(0, 2).toUpperCase()}</span><span className="module-language">{provider.language}</span></div>
-      <h3>{provider.name}{provider.recommended && <span className="recommended">RECOMMENDED</span>}</h3><p>{provider.formats}</p>
-      <a href={moduleFileUrl(provider.file)} target="_blank" rel="noopener noreferrer">Review package in GitHub <ExternalLink size={13} /></a>
-    </article>)}</div>
-    <div className="module-install-guide">
-      <div className="module-install-copy"><small className="eyebrow">PLAYBACK HANDOFF</small><h3>Install and stream in Synthetiq Player</h3><p>These are native provider modules. Import the repository in a compatible Synthetiq Player (the catalogue lists version 9.0.112 or newer), choose a module, and browse its catalog inside that player.</p><code className="module-repo-url">{moduleRepoUrl}</code><div className="module-guide-actions"><a href={moduleRepoUrl} target="_blank" rel="noopener noreferrer">Open repository <ExternalLink size={14} /></a><button type="button" onClick={copyRepositoryUrl}>Copy repository URL</button></div>{copyMessage && <small className="module-copy-status" role="status">{copyMessage}</small>}</div>
-      <ol className="module-install-steps"><li><b>1</b><span>Import the repository URL in Synthetiq Player once.</span></li><li><b>2</b><span>Select a language/provider module and review its package details before installing.</span></li><li><b>3</b><span>Open that provider in Synthetiq Player to browse and stream titles available there.</span></li></ol>
-      <p className="module-runtime-note">Killua Anime is the directory and handoff only. It cannot execute these binaries or play their streams in this website.</p>
-    </div>
-  </section>;
+  return <>
+    <section className="module-library wrap" id="modules">
+      <div className="library-heading"><div><small className="eyebrow">IN-APP PROVIDER DIRECTORY</small><h2>{category === "Channels" ? <>BROADCAST PAGES.<br /><em>OPEN IN KILLUA.</em></> : category === "Live" ? <>LIVE MODULES.<br /><em>CHOOSE A CHANNEL.</em></> : <>EXPLORE MODULES.<br /><em>CHOOSE YOUR LANGUAGE.</em></>}</h2><p>{category === "Channels" ? "Open the broadcaster pages below in a sandboxed viewer without leaving Killua. Availability depends on each source allowing embeds." : category === "Live" ? "Browse live TV modules without leaving Killua. These native-module listings are informational; direct playback is not enabled." : "Browse anime provider modules by language. Provider cards stay in Killua; episode playback is not available yet."}</p></div><Globe2 className="library-globe" /></div>
+      <div className="module-filters module-category-filters" aria-label="Choose module category">{[["Anime", "Anime"], ["Live", "Live TV"], ["Channels", "Web channels"]].map(([value, label]) => <button key={value} className={category === value ? "chosen" : ""} onClick={() => chooseCategory(value)}>{label}</button>)}</div>
+      {category === "Anime" && <div className="module-filters" aria-label="Filter providers by language">{moduleLanguages.map(option => <button key={option} className={language === option ? "chosen" : ""} onClick={() => setLanguage(option)}>{option}</button>)}</div>}
+      {category === "Channels" ? <div className="module-grid channel-grid">{inAppChannels.map(channel => <article className="module-card channel-card" key={channel.id}>
+        <div className="module-card-top"><span className="module-icon">{channel.name.slice(0, 2).toUpperCase()}</span><span className="module-language">{channel.type}</span></div>
+        <h3>{channel.name}</h3><p>{channel.description}</p>
+        <button type="button" className="channel-open-button" onClick={() => setActiveChannel(channel)}><Play size={13} fill="currentColor" /> Open in Killua</button>
+      </article>)}</div> : <div className="module-grid">{visible.map(provider => <article className="module-card" key={provider.file}>
+        <div className="module-card-top"><span className="module-icon">{provider.language.slice(0, 2).toUpperCase()}</span><span className="module-language">{provider.language}</span></div>
+        <h3>{provider.name}{provider.recommended && <span className="recommended">RECOMMENDED</span>}</h3><p>{provider.formats}</p>
+        <small className="module-availability">Not playable inside Killua yet</small>
+      </article>)}</div>}
+      <div className="module-install-guide">
+        {category === "Channels" ? <>
+          <div className="module-install-copy"><small className="eyebrow">IN-APP WEB VIEW</small><h3>Pages open in a sandboxed frame</h3><p>Killua embeds each source page directly; it does not proxy or extract the stream. Top-level navigation and popups are disabled, and the browser still enforces each site’s frame policy.</p></div>
+          <ol className="module-install-steps"><li><b>1</b><span>Choose a broadcaster and open its page here in Killua.</span></li><li><b>2</b><span>If a source blocks framing, the browser will refuse it; Killua will not bypass that rule.</span></li><li><b>3</b><span>The Movies TV Network address uses HTTP and may be blocked on secure HTTPS deployments.</span></li></ol>
+          <p className="module-runtime-note">These are embedded source pages, not Killua-hosted streams. Their playback, availability, and content are controlled by each site.</p>
+        </> : <>
+          <div className="module-install-copy"><small className="eyebrow">IN-APP PLAYBACK STATUS</small><h3>Nothing opens outside Killua</h3><p>These Synthetiq packages target a separate native player, not this browser app. Killua will not launch that player or open package/repository pages. Episodes and live streams need a verified, authorized web integration before they can play here.</p></div>
+          <ol className="module-install-steps"><li><b>1</b><span>Anime discovery, title details, and eligible embedded trailers work inside Killua.</span></li><li><b>2</b><span>Episode and Live TV module sources are informational only until web playback is supported.</span></li><li><b>3</b><span>No provider or package link will send you to another app or website.</span></li></ol>
+          <p className="module-runtime-note">{category === "Live" ? "Live TV modules are not live anime simulcasts. There is no verified in-app live stream source enabled." : "The listed native modules are not executed by Killua. No in-app episode stream source is enabled."}</p>
+        </>}
+      </div>
+    </section>
+    <EmbeddedChannelViewer channel={activeChannel} onClose={() => setActiveChannel(null)} />
+  </>;
 }
 
 export default function App() {
@@ -172,7 +188,7 @@ export default function App() {
         {tab === "discover" && <><div className="search"><Search /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search anime titles..." /><button onClick={() => setQuery("")} aria-label="Clear search"><X /></button></div><div className="genres">{GENRES.map(value => <button className={genre === value ? "chosen" : ""} key={value} onClick={() => setGenre(value)}>{value}</button>)}</div></>}
         {error && <p className="error">{error}</p>}<Grid items={tab === "popular" ? popular : list} loading={tab === "popular" ? popularLoading : loading} savedIds={ids} toggle={toggle} open={setSelected} empty={tab === "watchlist" ? "Explore anime and tap Watchlist to save a title." : "Try another search."} offlineIds={offlineIds} offlineBusyIds={offlineBusyIds} saveOffline={saveOffline} removeOffline={removeOffline} />
       </main></>}
-    <section className="platform wrap"><small className="eyebrow">OFFICIAL STREAMING</small><div className="platformhead"><h2>WATCH IT.<br /><em>THE RIGHT WAY.</em></h2><p>Find official anime services. Choose preferred audio and subtitle languages in Settings or a title’s watch panel; actual tracks and availability are controlled by each service and your region.</p></div><div className="providers">{getViewingOptions({ title: "anime" }).map((option, index) => <a key={option.name} href={option.url} target="_blank" rel="noreferrer"><b>0{index + 1}</b><span>{option.name}<small>{option.note}</small></span><ExternalLink /></a>)}</div><small className="muted">Killua Anime does not host or distribute episodes. Use authorised services and check regional availability.</small></section>
+    <section className="platform wrap"><small className="eyebrow">IN-APP PLAYBACK STATUS</small><div className="platformhead"><h2>WATCH IT.<br /><em>STAY IN KILLUA.</em></h2><p>Killua does not open external streaming pages. These service cards are informational only; anime episodes and live channels need an authorized browser-compatible source before they can play here. Eligible trailers remain embedded in title details.</p></div><div className="providers">{OFFICIAL_PROVIDERS.map((option, index) => <article key={option.id}><b>0{index + 1}</b><span>{option.name}<small>{option.note}</small><small className="provider-availability">Not playable in Killua yet</small></span></article>)}</div><small className="muted">No provider handoff is launched. The app still uses network access for the anime catalogue, artwork, and embedded trailer previews.</small></section>
     <ProviderLibrary />
     <footer><div className="footbrand"><img src={LOGO} alt="" /> KILLUA <em>ANIME</em></div><p>ENTER THE WORLD. DISCOVER YOUR STORY.</p><div className="footbottom"><span>© 2026 KILLUA ANIME</span><span>POWERED BY <b>PIUS TECH</b></span></div></footer>
     <Details anime={selected} saved={selected ? ids.has(selected.id) : false} progress={selected ? progress[selected.id] : 1} close={() => setSelected(null)} toggle={toggle} setProgress={setEpisode} languagePrefs={languagePrefs} setLanguagePrefs={setLanguagePrefs} isOffline={selected ? offlineIds.has(String(selected.id)) : false} offlineBusy={selected ? offlineBusyIds.has(String(selected.id)) : false} saveOffline={saveOffline} removeOffline={removeOffline} />

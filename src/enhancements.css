@@ -18,3 +18,28 @@
 .module-install-steps li>b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e51f362b;color:#ff7887;font-size:9px}
 .module-runtime-note{grid-column:1/-1;margin:0;padding-top:12px;border-top:1px solid #ffffff18;color:#999;font-size:9px}
 @media(max-width:760px){.module-install-guide{grid-template-columns:1fr;gap:14px;padding:16px}.module-runtime-note{grid-column:auto}}
+.module-category-filters{padding-bottom:6px}
+.module-category-filters button{min-width:86px;text-transform:uppercase;letter-spacing:.5px;font-weight:800}
+
+/* In-app-only provider status cards: deliberately non-interactive, no handoff links. */
+.official-provider-card.is-unavailable{cursor:default;transition:none}
+.official-provider-card.is-unavailable:hover{border-color:#ffffff24;background:#ffffff08}
+.provider-availability{display:block;margin-top:7px;color:#ff9ba5!important;font-size:8px;font-weight:800;letter-spacing:.2px}
+.providers article{display:flex;align-items:center;gap:10px;padding:15px 11px;border:1px solid #ffffff22;border-radius:10px;background:#ffffff08;color:#fff}
+.providers article>b{color:#ef3549;font-family:"Barlow Condensed";font-size:22px}
+.providers article>span{display:block;flex:1;font-size:10px;font-weight:700}
+.module-availability{display:inline-block;color:#ff9ba5;font-size:8px;font-weight:800;letter-spacing:.2px}
+
+.channel-card>p{min-height:32px;line-height:1.55}
+.channel-open-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:4px;padding:9px 11px;border:1px solid #e9495c77;border-radius:7px;background:#e51f3618;color:#fff;font-size:9px;font-weight:800}
+.channel-open-button:hover{background:#e51f3630}
+.channel-open-button:focus-visible,.channel-viewer-close:focus-visible{outline:2px solid #ff5868;outline-offset:2px}
+.channel-viewer-shade{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:clamp(8px,2vw,24px);background:#000e}
+.channel-viewer{display:flex;flex-direction:column;width:min(1400px,100%);height:min(94dvh,1000px);overflow:hidden;border:1px solid #ffffff30;border-radius:14px;background:#101014;box-shadow:0 25px 90px #000}
+.channel-viewer-header{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #ffffff20}
+.channel-viewer-header h2{margin:5px 0 0;font-size:16px}
+.channel-viewer-close{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid #ffffff30;border-radius:50%;background:#ffffff0a;color:#fff}
+.channel-viewer-note,.channel-viewer-warning{flex:none;margin:0;padding:9px 16px;color:#aaa;font-size:9px;line-height:1.6}
+.channel-viewer-warning{padding-top:0;color:#ffba7d}
+.channel-viewer-frame{flex:1;width:100%;min-height:0;border:0;background:#050506}
+@media(max-width:620px){.channel-viewer-shade{padding:0}.channel-viewer{height:100dvh;border:0;border-radius:0}.channel-viewer-header{padding:10px 12px}.channel-viewer-note,.channel-viewer-warning{padding-left:12px;padding-right:12px}}

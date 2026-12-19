@@ -1,15 +1,9 @@
-# Official streaming provider modules
+# In-app provider and channel behavior
 
-Each provider is a small local ES module exporting an object with:
+The provider definitions in this directory are informational catalogue entries only. Killua renders licensed-service cards as non-clickable status cards; they do not construct or open provider URLs, scrape catalogues, or stream episode media.
 
-- `id` — stable identifier
-- `name` — display name
-- `note` — a short, honest availability reminder
-- `buildSearchUrl(title)` — an HTTPS search link on that provider's official domain
-- optional `offlineDownload` — clear instructions to hand off to the provider's own download feature; it must not fetch or expose protected media
+The four fixed source pages in `src/providerService.js` are shown in a sandboxed iframe in Killua's Web Channels tab. The iframe has no permission to open popups or navigate the top-level Killua page, and Killua does not proxy or extract its media. The browser and source site retain control of whether framing and playback are allowed; do not bypass `X-Frame-Options`, CSP `frame-ancestors`, CORS, DRM, or access controls. One supplied page uses HTTP and may be blocked as mixed content on a secure deployment.
 
-Register new modules in `index.js`. The registry validates each link against an HTTPS host allowlist before displaying it.
+A provider can be enabled for native in-app episode playback only after an authorized browser integration is available and verified. That includes a supported web API/embed or compatible browser-side module contract, approved origins, CORS-accessible media resources, and any required content rights. Do not change a native module's contract label or remove required headers to make it appear web-compatible.
 
-These modules are outbound discovery links; they do not scrape, proxy, embed, download, or host episode streams. The Crunchyroll offline action is only a handoff to Crunchyroll's search page; any supported offline download must be performed and managed inside Crunchyroll's own app. The language selectors in the app are saved preferences only because catalogues and actual tracks are controlled by each service. YouTube caption preference is requested only for an AniList-listed YouTube trailer, when that trailer has captions available.
-
-The linked Synthetiq repository publishes binary packages for the Synthetiq Player runtime. Those packages are not JavaScript modules for this Vite/React app and cannot be loaded here as-is.
+The Synthetiq packages listed in `src/providerService.js` are native packages for a separate player and are not executed or installed by this web app. In title details, an eligible AniList-listed YouTube trailer is also embedded in Killua. Episode playback and downloads are not enabled. Audio and subtitle preferences are saved locally but cannot be applied to episodes until a supported in-app stream is integrated; the Offline library stores metadata and artwork only.

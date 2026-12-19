@@ -7,7 +7,7 @@ Render build command: npm install && npm run build
 Render publish directory: dist
 
 Includes AniList trending/popular/search/genre catalogue, posters, anime details,
-watchlist, profile, local episode progress, official viewing links, responsive
+watchlist, profile, local episode progress, in-app provider status cards, responsive
 black/crimson design, supplied logo URL and Powered by Pius Tech footer.
 
 Metadata is from AniList. The site does not host or stream episodes.
@@ -15,13 +15,13 @@ Watchlist/profile/progress are saved locally in the browser, not cloud-synced.
 
 ## Provider and playback additions
 
-- Official-provider links are implemented as local ES modules in `src/providers/`, with HTTPS host validation.
-- Audio and subtitle preferences include English, Japanese, Spanish, French, Portuguese, German, Italian, Arabic, Swahili, Korean, and Chinese. Provider catalogues control which tracks and titles are available by region.
-- AniList-listed YouTube trailer previews can be enlarged to fullscreen, with the preferred caption language requested when YouTube offers it.
-- Episode playback remains on external licensed services; this app does not stream or embed episode video.
-- Crunchyroll includes an offline-download handoff to its title search. If its official app offers downloads for a title/account, those downloads are managed there; Killua Anime does not fetch or store episode files.
+- Licensed-service cards are informational only. The Web Channels tab can render the user-selected broadcaster pages in a sandboxed iframe; it does not change Killua's top-level page or launch another app.
+- Audio and subtitle preferences include English, Japanese, Spanish, French, Portuguese, German, Italian, Arabic, Swahili, Korean, and Chinese. Preferences are saved locally; no episode source is currently integrated to apply them.
+- Eligible AniList-listed YouTube trailer previews play embedded inside Killua and can be enlarged to fullscreen, with the preferred caption language requested when YouTube offers it.
+- Anime episodes, live TV, and episode downloads are not currently available inside Killua. They require an authorized, browser-compatible source; no unsupported module is relabeled or run as a web provider.
+- Offline storage saves anime metadata and poster art only, not episode files.
 
-The Provider Directory links to the Synthetiq module packages and shows how to import the repository into a compatible Synthetiq Player (the catalogue lists version 9.0.112 or newer). After installation, browse and stream from that provider in Synthetiq Player. The ZIPs are native binaries and are not installed or executed by this Vite/React site. See `src/providers/README.md` for the local official-provider link contract.
+The in-app Provider Directory has Anime, Live TV, and Web Channels categories. The four supplied broadcaster pages open in a sandboxed iframe inside Killua; if a source disallows framing, the browser blocks it and Killua does not bypass that policy. The listed Synthetiq ZIPs are native binaries and are not installed, executed, or adapted as web modules by this Vite/React site. Live TV entries are not anime simulcasts. See `src/providers/README.md` for the in-app-only provider behavior.
 
 ## Offline library
 

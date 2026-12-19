@@ -1,9 +1,7 @@
-import { useMemo } from "react";
-import { Download, ExternalLink } from "lucide-react";
 import {
   AUDIO_LANGUAGE_OPTIONS,
+  OFFICIAL_PROVIDERS,
   SUBTITLE_LANGUAGE_OPTIONS,
-  getOfficialProviderLinks,
 } from "../providers/index.js";
 import TrailerPlayer from "./TrailerPlayer.jsx";
 
@@ -21,10 +19,8 @@ function LanguageControl({ label, value, options, onChange }) {
 }
 
 export function OfficialWatchPanel({ anime, languagePrefs, setLanguagePrefs }) {
-  const providers = useMemo(() => getOfficialProviderLinks(anime), [anime]);
   const audioPreference = AUDIO_LANGUAGE_OPTIONS.find((option) => option.value === languagePrefs.audio)?.label || "Provider default";
   const subtitlePreference = SUBTITLE_LANGUAGE_OPTIONS.find((option) => option.value === languagePrefs.subtitles)?.label || "Provider default";
-  const downloadProvider = providers.find((provider) => provider.offlineDownload);
 
   function updatePreference(key, value) {
     setLanguagePrefs((current) => ({ ...current, [key]: value }));
@@ -34,13 +30,13 @@ export function OfficialWatchPanel({ anime, languagePrefs, setLanguagePrefs }) {
     <section className="official-watch" aria-labelledby="official-watch-title">
       <div className="watch-heading">
         <div>
-          <small className="eyebrow">WATCH OPTIONS</small>
-          <h3 id="official-watch-title">Find where to watch</h3>
+          <small className="eyebrow">IN-APP WATCH OPTIONS</small>
+          <h3 id="official-watch-title">Keep watching in Killua</h3>
         </div>
-        <span className="watch-badge">External providers</span>
+        <span className="watch-badge">NO EXTERNAL HANDOFFS</span>
       </div>
       <p className="watch-intro">
-        Search a licensed service for this title. On YouTube, use verified publisher channels. Availability and language tracks depend on the service, title, and your region.
+        Provider cards below are informational only. Episode playback is not available in Killua yet; an authorized, browser-compatible stream integration is required before it can be enabled.
       </p>
       <div className="language-controls">
         <LanguageControl
@@ -57,51 +53,26 @@ export function OfficialWatchPanel({ anime, languagePrefs, setLanguagePrefs }) {
         />
       </div>
       <p className="language-note">
-        Saved preference: audio — <strong>{audioPreference}</strong>; subtitles — <strong>{subtitlePreference}</strong>. This is a reminder, not an availability filter; choose the tracks offered by each service.
+        Saved preference: audio — <strong>{audioPreference}</strong>; subtitles — <strong>{subtitlePreference}</strong>. These preferences are remembered, but cannot be applied to episodes until in-app playback is supported.
       </p>
-      <div className="official-provider-grid">
-        {providers.map((provider) => (
-          <a
-            className="official-provider-card"
-            href={provider.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            key={provider.id}
-          >
+      <div className="official-provider-grid" aria-label="Streaming services not enabled for in-app playback">
+        {OFFICIAL_PROVIDERS.map((provider) => (
+          <article className="official-provider-card is-unavailable" key={provider.id}>
             <span className="official-provider-copy">
               <strong>{provider.name}</strong>
               <small>{provider.note}</small>
+              <small className="provider-availability">Not playable in Killua yet</small>
             </span>
-            <ExternalLink size={15} aria-hidden="true" />
-          </a>
+          </article>
         ))}
       </div>
-      {downloadProvider && (
-        <div className="offline-download-handoff">
-          <div>
-            <small className="eyebrow">OFFLINE EPISODES</small>
-            <h4>{downloadProvider.offlineDownload.heading}</h4>
-            <p>{downloadProvider.offlineDownload.note}</p>
-          </div>
-          <a
-            className="offline-download-action"
-            href={downloadProvider.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Download size={15} aria-hidden="true" />
-            {downloadProvider.offlineDownload.actionLabel}
-            <ExternalLink size={13} aria-hidden="true" />
-          </a>
-        </div>
-      )}
       <TrailerPlayer
         trailer={anime.trailer}
         title={anime.title}
         subtitleLanguage={languagePrefs.subtitles}
       />
       <small className="muted watch-disclaimer">
-        Killua Anime only provides discovery links and an optional trailer preview. It does not host, proxy, or distribute episodes.
+        No provider page is opened. Eligible AniList YouTube trailers play in the embedded preview above; anime episodes, live TV, and episode downloads are not currently available inside Killua.
       </small>
     </section>
   );
