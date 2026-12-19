@@ -1,6 +1,5 @@
 // Synthetiq publishes binary modules for its own native player. These entries are
 // catalogue references only; the web app intentionally does not download or run them.
-const repo = "https://github.com/kas021/Synthetiq-Modules";
 export const moduleProviders = [
   { name: "Synthetiq Anime", language: "English", formats: "Sub / Dub", file: "Synthetiq-Anime-1.0.5-beta.10.zip", recommended: true },
   { name: "Synthetiq Flux", language: "English", formats: "Sub / Dub", file: "Synthetiq-Flux-1.0.3-beta.14.zip", recommended: true },
@@ -16,7 +15,18 @@ export const moduleProviders = [
   { name: "Anime4up", language: "Arabic", formats: "Sub / Dub", file: "Anime4up-1.0.0-beta.10.zip" },
   { name: "FRAnime", language: "French", formats: "VOSTFR / VF", file: "FRAnime-1.1.0-beta.1.zip" },
   { name: "AnimeWorld", language: "Italian", formats: "SUB ITA / ITA", file: "AnimeWorld-1.0.0-beta.1.zip" },
+  { name: "DW Live", category: "Live", language: "Live TV", formats: "Live television", file: "DW-Live-0.1.0-beta.4.zip" },
+  { name: "Public TV Live", category: "Live", language: "Live TV", formats: "Public live channels", file: "Public-TV-Live-0.1.0-beta.5.zip" },
+  { name: "Public Sports Live", category: "Live", language: "Live TV", formats: "Live sports channels", file: "Public-Sports-Live-0.1.0-beta.5.zip" },
+  { name: "World TV Live", category: "Live", language: "Live TV", formats: "Live channels · multiple languages", file: "World-TV-Live-0.1.0-beta.3.zip" },
 ];
 export const moduleLanguages = ["All languages", "English", "French", "Spanish", "German", "Italian", "Arabic", "Greek"];
-export const moduleFileUrl = (file) => `${repo}/blob/main/modules/${encodeURIComponent(file)}`;
-export const moduleRepoUrl = repo;
+
+// Fixed user-requested source pages. They are rendered only in a sandboxed iframe;
+// they are never opened as top-level links or proxied through Killua.
+export const inAppChannels = Object.freeze([
+  { id: "moviesphere", name: "MovieSphere", type: "Movies", description: "Lionsgate MovieSphere broadcaster page.", url: "https://lionsgatechannels.com/movie-sphere" },
+  { id: "movies-tv-network", name: "Movies TV Network", type: "Movies", description: "Movies TV Network page. This source is provided over HTTP.", url: "http://www.moviestvnetwork.com/" },
+  { id: "japanim-tv", name: "Japanim TV", type: "Anime channel", description: "Japanim TV broadcaster stream-player page.", url: "https://foxkidstv.be/broadcaster/japanimtv/stream/player" },
+  { id: "glorious-times-tv", name: "Glorious Times TV", type: "Live TV", description: "Glorious Times TV broadcaster page.", url: "https://kakandeministries.org/about-us/glorious-times-tv/" },
+]);

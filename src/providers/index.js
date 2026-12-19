@@ -24,18 +24,12 @@ export const SUBTITLE_LANGUAGE_OPTIONS = Object.freeze([
   ...AUDIO_LANGUAGE_OPTIONS.filter((option) => option.value !== "auto"),
 ]);
 
+// Informational catalogue only: no provider URLs or handoff actions are exposed.
 export const OFFICIAL_PROVIDERS = Object.freeze([
   crunchyrollProvider,
   netflixProvider,
   primeVideoProvider,
   youtubeProvider,
-]);
-
-const APPROVED_HOSTS = new Set([
-  "www.crunchyroll.com",
-  "www.netflix.com",
-  "www.primevideo.com",
-  "www.youtube.com",
 ]);
 
 export function normalizeLanguagePreferences(value = {}) {
@@ -46,25 +40,4 @@ export function normalizeLanguagePreferences(value = {}) {
     audio: audioValues.has(value?.audio) ? value.audio : "auto",
     subtitles: subtitleValues.has(value?.subtitles) ? value.subtitles : "auto",
   };
-}
-
-export function getOfficialProviderLinks(anime = {}) {
-  const title = String(anime?.title || anime?.englishTitle || anime?.romaji || "").trim();
-
-  return OFFICIAL_PROVIDERS.map((provider) => {
-    const url = provider.buildSearchUrl(title);
-    const parsedUrl = new URL(url);
-
-    if (parsedUrl.protocol !== "https:" || !APPROVED_HOSTS.has(parsedUrl.hostname)) {
-      throw new Error(`Provider ${provider.id} returned an unapproved URL.`);
-    }
-
-    return {
-      id: provider.id,
-      name: provider.name,
-      note: provider.note,
-      url: parsedUrl.toString(),
-      offlineDownload: provider.offlineDownload || null,
-    };
-  });
 }

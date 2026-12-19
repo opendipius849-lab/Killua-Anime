@@ -1,5 +1,3 @@
-import { getOfficialProviderLinks } from "./providers/index.js";
-
 const URL="https://graphql.anilist.co";
 const F=`id title{romaji english native} description(asHtml:false) coverImage{large extraLarge} bannerImage trailer{id site} episodes averageScore seasonYear status format genres studios(isMain:true){nodes{name}}`;
 const Q={
@@ -14,4 +12,3 @@ export const getTrending=()=>run("trending");
 export const getPopular=(count=24)=>run("popular",{perPage:count});
 export const searchAnime=term=>run("search",{search:term});
 export const getByGenre=genre=>run("genre",{genre});
-export function getViewingOptions(anime){return getOfficialProviderLinks(anime).map(({name,note,url})=>({name,note,url}))}

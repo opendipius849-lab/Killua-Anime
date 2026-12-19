@@ -1,34 +1,29 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   AUDIO_LANGUAGE_OPTIONS,
+  OFFICIAL_PROVIDERS,
   SUBTITLE_LANGUAGE_OPTIONS,
-  getOfficialProviderLinks,
   normalizeLanguagePreferences,
 } from "../src/providers/index.js";
+import { inAppChannels, moduleProviders } from "../src/providerService.js";
 
-test("official provider modules produce HTTPS links on their approved service domains", () => {
-  const links = getOfficialProviderLinks({ title: "Demon Slayer" });
+const embeddedViewerSource = readFileSync(new URL("../src/components/EmbeddedChannelViewer.jsx", import.meta.url), "utf8");
 
-  assert.equal(links.length, 4);
-  for (const link of links) {
-    const url = new URL(link.url);
-    assert.equal(url.protocol, "https:");
-    assert.ok(["www.crunchyroll.com", "www.netflix.com", "www.primevideo.com", "www.youtube.com"].includes(url.hostname));
-    assert.ok(link.name);
-    assert.ok(link.note);
-  }
-});
-
-test("provider search parameters safely preserve titles with punctuation", () => {
-  const title = "Anime & <script>alert(1)</script>";
-  const links = getOfficialProviderLinks({ title });
-
-  for (const link of links) {
-    const url = new URL(link.url);
-    const searchValue = url.searchParams.get("q") || url.searchParams.get("phrase") || url.searchParams.get("search_query");
-    assert.ok(searchValue?.includes(title));
-    assert.equal(url.protocol, "https:");
+test("official service cards remain informational, with no URL or handoff actions", () => {
+  assert.deepEqual(OFFICIAL_PROVIDERS.map((provider) => provider.id), [
+    "crunchyroll",
+    "netflix",
+    "prime-video",
+    "youtube-official",
+  ]);
+  for (const provider of OFFICIAL_PROVIDERS) {
+    assert.ok(provider.name);
+    assert.ok(provider.note);
+    assert.equal("url" in provider, false);
+    assert.equal("buildSearchUrl" in provider, false);
+    assert.equal("offlineDownload" in provider, false);
   }
 });
 
@@ -45,11 +40,23 @@ test("language preferences fall back safely and keep supported selections", () =
   assert.ok(SUBTITLE_LANGUAGE_OPTIONS.some((option) => option.value === "off"));
 });
 
-test("Crunchyroll offline action stays a provider handoff", () => {
-  const crunch = getOfficialProviderLinks({ title: "Demon Slayer" }).find((link) => link.id === "crunchyroll");
+test("Live TV modules stay informational and distinct from anime modules", () => {
+  const liveModules = moduleProviders.filter((provider) => provider.category === "Live");
 
-  assert.equal(new URL(crunch.url).hostname, "www.crunchyroll.com");
-  assert.match(crunch.offlineDownload.heading, /Crunchyroll/);
-  assert.match(crunch.offlineDownload.note, /managed by Crunchyroll/);
-  assert.equal(crunch.offlineDownload.actionLabel, "Open Crunchyroll");
+  assert.deepEqual(liveModules.map((provider) => provider.name), ["DW Live", "Public TV Live", "Public Sports Live", "World TV Live"]);
+  assert.ok(liveModules.every((provider) => provider.file.endsWith(".zip")));
+  assert.ok(liveModules.every((provider) => provider.formats.toLowerCase().includes("live")));
+  assert.ok(liveModules.every((provider) => !("url" in provider)));
+});
+
+test("user-supplied channel pages are fixed iframe sources and stay on their provided origins", () => {
+  assert.deepEqual(inAppChannels.map(({ id, url }) => ({ id, url })), [
+    { id: "moviesphere", url: "https://lionsgatechannels.com/movie-sphere" },
+    { id: "movies-tv-network", url: "http://www.moviestvnetwork.com/" },
+    { id: "japanim-tv", url: "https://foxkidstv.be/broadcaster/japanimtv/stream/player" },
+    { id: "glorious-times-tv", url: "https://kakandeministries.org/about-us/glorious-times-tv/" },
+  ]);
+  assert.ok(inAppChannels.every((channel) => ["https:", "http:"].includes(new URL(channel.url).protocol)));
+  assert.match(embeddedViewerSource, /sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"/);
+  assert.doesNotMatch(embeddedViewerSource, /allow-popups|allow-top-navigation/);
 });
