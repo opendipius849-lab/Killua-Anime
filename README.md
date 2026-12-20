@@ -5,6 +5,7 @@ Keep the folders and paths exactly as shown. Replace existing matching files.
 
 Render build command: npm install && npm run build
 Render publish directory: dist
+For Node hosts that require a start command, run `npm start`; it builds the app and serves `dist` on `$PORT` (default 4173).
 
 Includes AniList trending/popular/search/genre catalogue, posters, anime details,
 watchlist, profile, local episode progress, in-app provider status cards, responsive
@@ -21,7 +22,7 @@ Watchlist/profile/progress are saved locally in the browser, not cloud-synced.
 - Anime episodes, live TV, and episode downloads are not currently available inside Killua. They require an authorized, browser-compatible source; no unsupported module is relabeled or run as a web provider.
 - Offline storage saves anime metadata and poster art only, not episode files.
 
-The in-app Provider Directory has Anime, Live TV, and Web Channels categories. The four supplied broadcaster pages open in a sandboxed iframe inside Killua; if a source disallows framing, the browser blocks it and Killua does not bypass that policy. The listed Synthetiq ZIPs are native binaries and are not installed, executed, or adapted as web modules by this Vite/React site. Live TV entries are not anime simulcasts. See `src/providers/README.md` for the in-app-only provider behavior.
+The in-app Provider Directory has Anime, Live TV, and Web Channels categories. The supplied broadcaster pages, including FilmRise, open in a sandboxed iframe inside Killua; if a source disallows framing, the browser blocks it and Killua does not bypass that policy. The listed Synthetiq ZIPs are native binaries and are not installed, executed, or adapted as web modules by this Vite/React site. Live TV entries are not anime simulcasts. See `src/providers/README.md` for the in-app-only provider behavior.
 
 ## Offline library
 

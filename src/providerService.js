@@ -29,4 +29,5 @@ export const inAppChannels = Object.freeze([
   { id: "movies-tv-network", name: "Movies TV Network", type: "Movies", description: "Movies TV Network page. This source is provided over HTTP.", url: "http://www.moviestvnetwork.com/" },
   { id: "japanim-tv", name: "Japanim TV", type: "Anime channel", description: "Japanim TV broadcaster stream-player page.", url: "https://foxkidstv.be/broadcaster/japanimtv/stream/player" },
   { id: "glorious-times-tv", name: "Glorious Times TV", type: "Live TV", description: "Glorious Times TV broadcaster page.", url: "https://kakandeministries.org/about-us/glorious-times-tv/" },
+  { id: "filmrise", name: "FilmRise", type: "Movies", description: "FilmRise official site. Streaming may require its own supported player.", url: "https://filmrise.com/" },
 ]);

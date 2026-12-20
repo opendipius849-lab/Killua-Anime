@@ -55,6 +55,7 @@ test("user-supplied channel pages are fixed iframe sources and stay on their pro
     { id: "movies-tv-network", url: "http://www.moviestvnetwork.com/" },
     { id: "japanim-tv", url: "https://foxkidstv.be/broadcaster/japanimtv/stream/player" },
     { id: "glorious-times-tv", url: "https://kakandeministries.org/about-us/glorious-times-tv/" },
+    { id: "filmrise", url: "https://filmrise.com/" },
   ]);
   assert.ok(inAppChannels.every((channel) => ["https:", "http:"].includes(new URL(channel.url).protocol)));
   assert.match(embeddedViewerSource, /sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"/);
